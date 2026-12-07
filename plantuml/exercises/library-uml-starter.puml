@@ -27,19 +27,70 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodInWeeks() : int
+  + borrow(member : Member) : Loan
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  + getLoanPeriodInWeeks() : int
+  + borrow(member : Member) : Loan
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  + getLoanPeriodInWeeks() : int
+  + borrow(member : Member) : Loan
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceOnlyItem {
+}
 
-' TODO: add the arrows between all of your types.
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + login(memberNumber : String) : boolean
+  + placeHold(item : Item) : Hold
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Loan {
+  - dueDate : String
+  - returned : boolean
+  + isCurrentlyOnLoan() : boolean
+  + getDueDate() : String
+}
+
+class Hold {
+  - placedOn : String
+  + getPlacedOn() : String
+}
+
+class Library {
+  - items : List<Item>
+  - loans : List<Loan>
+  - holds : List<Hold>
+  + findItem(catalogueNumber : String) : Item
+  + addItem(item : Item) : void
+  + findMember(memberNumber : String) : Member
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+Member "1" -- "*" Loan : borrows >
+Loan "*" --> "1" Item : for >
+Member "1" -- "*" Hold : places >
+Hold "*" --> "1" Item : for >
+Library "1" *--> "*" Item : catalogues >
+Library "1" *--> "*" Loan : records >
+Library "1" *--> "*" Hold : records >
+Librarian --> Library : manages >
 
 @enduml
